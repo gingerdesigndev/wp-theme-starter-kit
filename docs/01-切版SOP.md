@@ -40,11 +40,12 @@
 **判準**：
 
 - **文字內容為主 → ACF。** 客戶一定會想改文案，這是他們最常改的東西。
-  範例：`section-hero.php` 的標題／副標／CTA 全部走 `st_opt()` 讀 ACF。
+  範例：一塊「標題＋內文＋圖片」的介紹區（下面第 4 步的 `section-intro.php`），
+  三樣都開成 ACF 欄位，模板用 `st_opt()` 讀。
 - **純圖片、無文字 → 寫死。** 設計稿的裝飾圖、Logo 花紋這類沒有可改文字的元素，
   接 ACF 只是徒增一個「客戶永遠不會用到」的欄位。
-- **重複結構（卡片列表這類）→ ACF 的 Repeater 欄位。** 範例：`section-cards-3col.php`
-  的卡片區資料是 `cards` 這個 repeater，子欄位 `title` / `body` / `image`。
+- **重複結構（卡片列表這類）→ ACF 的 Repeater 欄位。** 範例：團隊成員區開一個
+  `team` repeater，子欄位 `name` / `role` / `photo`，客戶自己增減人數。
 - **分不清時，問的是「這塊內容日後會不會增加」，不是看設計稿現在長什麼樣。**
   設計稿定稿前常用佔位內容（同一組圖文複製三次充當卡片列），照著佔位內容判斷
   會誤判成「什麼都要開欄位」。會隨時間累積的（案例、證書、團隊成員、演講紀錄）
@@ -216,11 +217,56 @@ alpha，否則走錯分支）、半透明近白底（前兩種都失效，要「
 掛上——這一步是古典主題自己接版面的方式，沒有自動註冊這回事，掛哪個模板檔、
 掛在第幾個位置都要自己寫清楚，順序就是前台輸出的順序。
 
-參考：
+參考（`front-page.php` 出廠只有 `get_header()`／`get_footer()`，區塊照設計稿
+由上往下一行一行加在兩者之間）：
 
 ```php
-get_template_part('template-parts/section', 'hero');
-get_template_part('template-parts/section', 'cards-3col');
+get_header();
+
+get_template_part('template-parts/section', 'intro');   // 第 1 塊：介紹
+get_template_part('template-parts/section', 'team');    // 第 2 塊：團隊成員
+
+get_footer();
+```
+
+一支完整的 template-part 長這樣（虛構的 `template-parts/section-intro.php`，
+欄位 `intro_title`／`intro_body`／`intro_image` 要先照 `docs/02-ACF規範.md` 建好）：
+
+```php
+<?php
+/**
+ * 區塊：首頁介紹
+ *
+ * 結構：左圖右文——圖片 + 標題 + 內文
+ * 沿用：.st-wrap（內容開版）
+ * 維護：文案與圖片在後台「網站設定 → 介紹」，改字不用動程式碼
+ * TODO：Figma 上的裝飾線條尚未實作（刻意略過，非漏做）
+ */
+if (!defined('ABSPATH')) exit;
+
+$title = st_opt('intro_title');
+$body  = st_opt('intro_body');
+$image = st_opt('intro_image');
+
+// 標題是這一區的必要條件；用 trim() 擋掉後台誤打的空白。沒有標題 → 整區不輸出。
+if (trim((string) $title) === '') return;
+?>
+<section class="st-intro">
+  <div class="st-wrap st-intro__inner">
+    <?php if (!empty($image['url'])) : ?>
+      <img class="st-intro__img"
+           src="<?php echo esc_url($image['url']); ?>"
+           alt="<?php echo esc_attr($image['alt'] ?? ''); ?>"
+           width="<?php echo (int) ($image['width'] ?? 0); ?>"
+           height="<?php echo (int) ($image['height'] ?? 0); ?>"
+           loading="lazy" />
+    <?php endif; ?>
+    <h2 class="st-intro__title"><?php echo esc_html($title); ?></h2>
+    <?php if (trim((string) $body) !== '') : ?>
+      <p class="st-intro__body"><?php echo esc_html($body); ?></p>
+    <?php endif; ?>
+  </div>
+</section>
 ```
 
 docblock 必寫四件事：
@@ -230,7 +276,7 @@ docblock 必寫四件事：
 3. **維護方式**：客戶要在後台哪個畫面改文案／換圖
 4. **Figma 上略過了什麼**。誠實寫，不寫的話之後沒人知道是漏做還是刻意不做
 
-必守的細節（`section-hero.php`、`section-cards-3col.php` 已是範例）：
+必守的細節（上面的 `section-intro.php` 範例全部照做了）：
 
 - `if (!defined('ABSPATH')) exit;` 開頭
 - 讀值一律走 `st_opt()`，不要直接呼叫 `get_field()`（ACF 被停用時
@@ -256,8 +302,8 @@ docblock 必寫四件事：
 ### 5. 寫 CSS
 
 命名 BEM-like，前綴沿用專案既有的 `.st-`（起案後 `起案.sh` 會換成客戶專屬前綴）：
-`.st-hero` / `.st-hero__title` / `.st-card__thumb`。**元件規則本身不要加
-`.site-main` 前綴**——`style.css` 裡的元件（`.st-hero`、`.st-cards` 等）全都是
+`.st-intro` / `.st-intro__title` / `.st-card__thumb`。**元件規則本身不要加
+`.site-main` 前綴**——`style.css` 裡的元件（`.st-archive`、`.st-card` 等）全都是
 裸的 `.st-xxx`，加了前綴會產生比既有元件高一級的選擇器，破壞既有的優先權。
 `.site-main` 目前唯一的規則是 `overflow-x: clip`，只有下面「滿版做法」需要它
 當滾動容器時才會出現在選擇器裡。
@@ -265,7 +311,7 @@ docblock 必寫四件事：
 滿版做法與防水平捲動：
 
 ```css
-.site-main .st-hero{ width:100vw; max-width:100vw; margin-inline:calc(50% - 50vw); }
+.site-main .st-intro{ width:100vw; max-width:100vw; margin-inline:calc(50% - 50vw); }
 .site-main{ overflow-x:clip; }
 ```
 
@@ -390,12 +436,12 @@ docblock 必寫四件事：
 
 | 對象 | 慣例 | 範例 |
 |---|---|---|
-| template-part 檔名 | `section-<名字>.php` | `section-hero.php` |
-| 掛上模板 | `get_template_part('template-parts/section', '<名字>')` | `get_template_part('template-parts/section', 'cards-3col')` |
-| 區塊根 | `.<prefix>-<name>` | `.st-hero` |
-| 區塊元素 | `.<prefix>-<name>__<el>` | `.st-hero__title` |
+| template-part 檔名 | `section-<名字>.php` | `section-intro.php` |
+| 掛上模板 | `get_template_part('template-parts/section', '<名字>')` | `get_template_part('template-parts/section', 'intro')` |
+| 區塊根 | `.<prefix>-<name>` | `.st-intro` |
+| 區塊元素 | `.<prefix>-<name>__<el>` | `.st-intro__title` |
 | 卡片 | `.<prefix>-<name>-card` 或元件既有命名 | `.st-card` |
 | 卡片元素 | `.<prefix>-<name>-card__<el>` | `.st-card__thumb` |
-| ACF 欄位名 | 小寫底線 | `hero_title`、`contact_tel` |
-| Repeater 子欄位 | 小寫底線，跟父欄位語意相關 | `cards.title` / `cards.body` / `cards.image` |
+| ACF 欄位名 | 小寫底線，區塊名當字首 | `intro_title`、`contact_tel` |
+| Repeater 子欄位 | 小寫底線，跟父欄位語意相關 | `team.name` / `team.role` / `team.photo` |
 | 素材檔名 | `assets/img/<name>-<n>.<ext>` | `card-1.jpg` |

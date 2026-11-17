@@ -7,7 +7,7 @@
 // 部署前後的截圖 diff 以 WebKit 為準：Chromium 的整頁圖會把固定定位元素重複畫到錯的位置。
 //
 // 用法：
-//   node tools/webkit-shot.mjs <url> --out=<path.png> [--width=375] [--engine=webkit|chromium|both] [--selector=".st-hero"] [--dpr=2]
+//   node tools/webkit-shot.mjs <url> --out=<path.png> [--width=375] [--engine=webkit|chromium|both] [--selector=".st-archive"] [--dpr=2]
 //   例：node tools/webkit-shot.mjs http://<站>.local/team/ --width=375 --out=/tmp/team-wk.png
 //   --engine=both 時檔名自動插入引擎名：team-wk.webkit.png／team-wk.chromium.png
 //
