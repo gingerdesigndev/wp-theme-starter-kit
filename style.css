@@ -133,6 +133,13 @@ small {
   letter-spacing: var(--ls-body);
 }
 
+/* 段尾不拆行（孤字）：inc/tail.php 在輸出時把每段最後 2 個字＋標點包進 .st-tail（字數在 ST_TAIL_KEEP），
+   最後一行至少 2 個字。所有瀏覽器都有效。
+   ⚠️ 標題、引言不要加 text-wrap: balance：各行等長會讓第一行右邊還有空位就提早換行（實案回報兩次後全部拿掉）。
+   ⚠️ 內文不要加 text-wrap: pretty：新版 Safari 會把整段每一行提早 2～3 個字換行、右邊參差不齊；
+      Chrome 的 pretty 對中文也只保證末行 2 個字，沒有比 .st-tail 多。孤字只靠 .st-tail。詳見 docs/03 第八節。 */
+.st-tail { white-space: nowrap; }
+
 /* 防止滿版 100vw 元素產生水平捲動 */
 .site-main { overflow-x: clip; }
 

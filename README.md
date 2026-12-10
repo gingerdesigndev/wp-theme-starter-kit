@@ -172,10 +172,11 @@ SSH 那條管道完全不受影響——反之亦然。這就是兩條管道分�
 | 位置 | 是什麼 |
 |---|---|
 | `style.css` / `functions.php` / `*.php` | 主題骨架 |
+| `inc/` | 不屬於骨架的共用功能（目前：`tail.php` 段尾不拆行，見 `docs/03` 第八節），由 `functions.php` 載入 |
 | `template-parts/` | 版面區塊（出廠是空的，切版時照 `docs/01` 一塊一支加進來） |
 | `acf-json/` | ACF 欄位定義 |
 | `docs/` | 十份規範文件 ← **動手前先讀** |
-| `tools/` | Playwright WebKit 量測／截圖工具（iOS 專屬破版用它重現），不進部署包 |
+| `tools/` | Playwright WebKit 量測／截圖工具（iOS 專屬破版用它重現）、`tail-test.php`（段尾不拆行的測試），不進部署包 |
 | `.claude/skills/` | 隨包 skill，接手的 agent 不必安裝任何東西 |
 | `CLAUDE.md` | 保底導讀，skill 沒觸發時從這裡也能找到路 |
 | `deploy.sh` / `起案.sh` | 部署與起案腳本 |

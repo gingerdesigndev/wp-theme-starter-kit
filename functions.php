@@ -7,6 +7,7 @@
  *  2) 載入 style.css
  *  3) ACF 設定頁註冊        （Task 3）
  *  4) 安全讀值函式          （Task 3）
+ *  6) 段尾不拆行（孤字）    （inc/tail.php，掛 the_content）
  *
  * 區塊級的版面請寫在 template-parts/，不要往這裡塞。
  */
@@ -91,3 +92,12 @@ add_filter('acf/settings/load_json', function ($paths) {
     $paths[] = get_stylesheet_directory() . '/acf-json';
     return $paths;
 });
+
+/* ---------- 6) 段尾不拆行（孤字）---------- */
+/*
+ * 平板、手機上段落最後一行只剩一個字，是每個站驗收期都會被客戶抓的。程式在 inc/tail.php：
+ * 輸出時把每段最後 ST_TAIL_KEEP（預設 2）個字＋標點包進 .st-tail（style.css §3），不改資料庫。
+ * 文章內文經 the_content 自動處理；模板裡後台欄位的文字自己包：echo $tail(esc_html(...))。
+ * 說明與「不要加 text-wrap: balance／pretty」的理由見 docs/03 第八節。
+ */
+require_once get_theme_file_path('inc/tail.php');
