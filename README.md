@@ -172,7 +172,7 @@ SSH 那條管道完全不受影響——反之亦然。這就是兩條管道分�
 | 位置 | 是什麼 |
 |---|---|
 | `style.css` / `functions.php` / `*.php` | 主題骨架 |
-| `template-parts/` | 版面區塊，含兩個示範 |
+| `template-parts/` | 版面區塊（出廠是空的，切版時照 `docs/01` 一塊一支加進來） |
 | `acf-json/` | ACF 欄位定義 |
 | `docs/` | 十份規範文件 ← **動手前先讀** |
 | `tools/` | Playwright WebKit 量測／截圖工具（iOS 專屬破版用它重現），不進部署包 |

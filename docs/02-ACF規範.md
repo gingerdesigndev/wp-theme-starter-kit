@@ -48,7 +48,7 @@ ACF 有一個機制：只要主題根目錄有 `acf-json/` 且可寫，**每次�
 
 **欄位「值」則完全相反，永遠不會、也不應該進 git：**
 
-值是客戶實際填的內容（電話、地址、Hero 文案、上傳的圖……），是各站自己的資料，
+值是客戶實際填的內容（電話、地址、首頁文案、上傳的圖……），是各站自己的資料，
 不是主題骨架的一部分。它存在該站自己的 `wp_options` 資料表裡，命名規則是
 `options_<欄位名>`（見第四節）。這也代表：**每個新環境部署上去之後，這些值一開始
 一律是空的**，得由客戶（或你）到後台重新填一次。這不是 bug，是這套三層分離設計的
@@ -85,7 +85,7 @@ if (!function_exists('st_opt')) {
 **第二層：值為空時回退 `$fallback`，防的是「新環境還沒填值」。**
 
 承第一節，欄位「值」不進 git，每個新環境部署上去都是空的。如果版型檔沒有回退機制，
-新站起案完、部署上去、客戶還沒進後台填值之前，前台會是一片空白（Hero 標題空的、
+新站起案完、部署上去、客戶還沒進後台填值之前，前台會是一片空白（首頁標題空的、
 電話空的……）。`st_opt()` 的第二個參數就是這種情況的回退值——通常是接欄位前的
 硬編示範文字，或乾脆是空字串讓那個區塊判斷不輸出。
 
@@ -99,7 +99,7 @@ if (!function_exists('st_opt')) {
 
 這是接 ACF 欄位時最容易誤判「成功」的一個坑，務必記住。
 
-`st_opt('hero_title', '歡迎光臨')` 這種寫法很常見：欄位還沒接上示範資料時，
+`st_opt('intro_title', '歡迎光臨')` 這種寫法很常見：欄位還沒接上示範資料時，
 `$fallback` 常常就直接寫接欄位前原本的硬編文字。這時候會出現一個陷阱——
 
 **如果 ACF 欄位值剛好也填成跟 `$fallback` 一樣的字**，那麼：
@@ -294,8 +294,8 @@ curl --netrc-file ~/.<專案>.netrc -X POST \
 ```
 
 ```json
-{ "acf": { "hero_title": "標題",
-           "hero_image": 20398,
+{ "acf": { "intro_title": "標題",
+           "intro_image": 20398,
            "items": [ { "image": 20399, "title": "第一項", "url": "" } ] } }
 ```
 
@@ -397,23 +397,16 @@ curl 前台看回退圖有沒有被換掉 → 還原。**只 curl 前台不算�
 
 ## 附：現有欄位群組對照（`acf-json/group_site_options.json`）
 
-目前起案包內建一組示範欄位群組，設定頁 slug 為 `site-options`（後台顯示
-「網站設定」），底下十個欄位：
+目前起案包內建一組基本欄位群組，設定頁 slug 為 `site-options`（後台顯示
+「網站設定」），底下三個欄位：
 
 | 欄位名（`name`） | 型態 | 用途 |
 |---|---|---|
 | `site_logo` | image | 網站 Logo；空值時 header 退回顯示站名文字 |
 | `contact_tel` | text | 聯絡電話；空值時 footer 聯絡資訊區整區不顯示 |
 | `contact_address` | text | 地址；空值時 footer 聯絡資訊區整區不顯示 |
-| `hero_title` | text | Hero 標題；必填才會顯示整個 Hero 區 |
-| `hero_subtitle` | textarea | Hero 副標；選填 |
-| `hero_image` | image | Hero 底圖；選填 |
-| `hero_cta_text` | text | Hero 按鈕文字；要與 `hero_cta_url` 一起填才顯示按鈕 |
-| `hero_cta_url` | url | Hero 按鈕連結；要與 `hero_cta_text` 一起填才顯示按鈕 |
-| `cards_heading` | text | 卡片區標題；選填 |
-| `cards` | repeater | 卡片區內容，子欄位 `title` / `body` / `image`；`title` 留空的列不輸出（見 `functions.php` 的 `st_has_cards()`） |
 
 這組欄位的值全部以 `options_<欄位名>` 存在 `wp_options`，例如電話存在
-`options_contact_tel`。新站要加欄位、或改示範內容，照第六節的步驟在後台操作，
+`options_contact_tel`。新站要加欄位、或改既有欄位，照第六節的步驟在後台操作，
 不要直接手改 `acf-json/group_site_options.json` 的 JSON 檔——手改容易漏欄位屬性
 （`key`、`type` 的搭配參數等），且下次在後台存檔時會被 ACF 用後台當下的狀態覆蓋。

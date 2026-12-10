@@ -79,7 +79,7 @@ Text Domain: starter-theme
    2. 滿版元素用 100vw 跳出容器是允許的，但其內部文字必須回到開版寬。
    3. 不要用 padding-inline 造留白——留白由 --gutter 經公式產生。
    4. 區塊要收窄就覆寫 --container，不要另寫 max-width。
-      例：.st-cards{ --container: 1040px; }
+      例：.st-archive{ --container: 1040px; }
    5. 不要為了排版反應去開新斷點——欄數變化用 auto-fit / minmax() 自己降欄。
    ══════════════════════════════════════════════════════════ */
 .st-wrap {
@@ -195,8 +195,7 @@ small {
 }
 
 .st-archive { padding-block: var(--space-24); }
-.st-archive__grid,
-.st-cards__grid {
+.st-archive__grid {
   display: grid;
   /* 欄數自己依可用寬度降，不開 media query（硬規則 5） */
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
@@ -224,16 +223,6 @@ small {
   text-decoration: none;
   border-radius: 4px;
 }
-
-.st-hero { padding-block: var(--space-24); background: var(--color-bg-alt); }
-.st-hero__title { font-size: var(--fs-h1); }
-.st-hero__sub {
-  font-size: var(--fs-p);
-  color: var(--color-muted);
-}
-
-.st-cards { padding-block: var(--space-24); }
-.st-cards__heading { font-size: var(--fs-h2); }
 
 /* ══════════════════════════════════════════════════════════
    §5 Media Query 清單（改動前先看這張表）
