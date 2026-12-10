@@ -136,10 +136,21 @@
 ```
 
 出廠內建元件（`.site-header`、`.site-footer`、`.st-page`、`.st-single`、
-`.st-archive`、`.st-card`、`.st-404`、`.st-cta`）
+`.st-archive`、`.st-card`、`.st-404`、`.st-cta`、`.st-tail`）
 定義在 `style.css` §4，起案後如果沒有修改樣式本身，這裡可以只列清單、附一句
 「沿用出廠元件，未客製」；一旦針對某個元件做了客製調整，就把該元件的實際
 樣式決策搬進這裡的獨立小節。
+
+### `.st-tail` — 共用：段尾不拆行（孤字；`inc/tail.php`、`style.css` §3）
+
+輸出時把每段最後 2 個字＋標點包進 `<span class="st-tail">`（`white-space: nowrap`），最後一行至少 2 個字。
+不改資料庫。完整說明、已知限制與測試見 `docs/03-樣式與設計系統.md` 第八節。
+
+- **保留字數**：`inc/tail.php` 的 `ST_TAIL_KEEP`（出廠 2）。改了填這裡：
+- **自動處理**：`the_content`（p、li、標題、dd、dt、figcaption）；`single.php`、`page.php` 的 H1。
+- **模板裡有套用的地方**（切版時每包一處就補一條，`$tail(esc_html(...))`）：
+- **標題、引言不用 `text-wrap: balance`；內文不用 `text-wrap: pretty`**（理由見 docs/03 第八節）。
+  這個站若有例外，記在這裡並寫明原因：
 
 ---
 
